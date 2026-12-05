@@ -181,7 +181,7 @@ main{max-width:560px;margin:0 auto;padding:16px 14px calc(var(--tab) + var(--saf
   <div class="card">
     <h2 class="h2">Dữ liệu</h2>
     <p class="hint" id="dataInfo"></p>
-    <div class="pb"><button class="ghost" id="reload">Tải lại dữ liệu</button><button class="ghost warn" id="reset">Reset điểm</button></div>
+    <div class="pb"><button class="ghost" id="reload">Tải lại dữ liệu</button><button class="ghost warn" id="reset">Reset điểm</button><button class="ghost" id="unreset" hidden>Hoàn tác reset</button></div>
   </div>
 </section>
 </main>
@@ -220,7 +220,7 @@ main{max-width:560px;margin:0 auto;padding:16px 14px calc(var(--tab) + var(--saf
 
 <script>
 {
-const API='/api/matches',MIN=4,MAX=12,DUP_MS=20*60*1000;
+const API='/api/matches',MIN=4,MAX=12,DUP_MS=15*60*1000;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -232,16 +232,20 @@ const LS={get(k,d){try{const v=localStorage.getItem('pbl-'+k);return v==null?d:J
 /* ===== Dữ liệu: danh sách sự kiện chỉ thêm vào ===== */
 let log=LS.get('log',[]),sent=LS.get('sent',[]),pend=LS.get('pend',[]),mode=LS.get('mode','?'),net=true,me=LS.get('me',null);
 const persist=()=>{LS.set('log',log);LS.set('sent',sent);LS.set('pend',pend);LS.set('mode',mode);LS.set('me',me)};
-function reduce(evs){const P=new Map(),M=new Map(),seen=new Set();let ord=10,no=0;
+let lastReset=null;
+function reduce(evs){const P=new Map(),M=new Map(),seen=new Set();let ord=10,no=0;lastReset=null;
+  const undone=new Set(evs.filter(e=>e&&e.type==='unreset').map(e=>e.rid));
   for(let i=1;i<=6;i++)P.set('p'+i,{id:'p'+i,name:defName(i),on:true,ord:i});
-  for(const e of evs){if(!e||seen.has(e.eid))continue;seen.add(e.eid);
-    if(e.type==='player'){const p=P.get(e.id);if(p){p.name=e.name;p.on=true}else P.set(e.id,{id:e.id,name:e.name,on:true,ord:++ord})}
+  for(const e of evs){if(!e||typeof e!=='object'||seen.has(e.eid))continue;seen.add(e.eid);
+    if(typeof e.t!=='number')e.t=0;
+    if(e.type==='player'){if(typeof e.id!=='string')continue;const n=String(e.name??'').trim().slice(0,40)||'?';const p=P.get(e.id);if(p){p.name=n;p.on=true}else P.set(e.id,{id:e.id,name:n,on:true,ord:++ord})}
     else if(e.type==='player-off'){const p=P.get(e.id);if(p)p.on=false}
     else if(e.type==='names-default'){let i=0;[...P.values()].filter(p=>p.on).sort((a,b)=>a.ord-b.ord).forEach(p=>p.name=defName(++i))}
-    else if(e.type==='match'){if(!M.has(e.id))M.set(e.id,{...e,no:++no,del:null})}
+    else if(e.type==='match'){const ok=a=>Array.isArray(a)&&a.length===2&&a.every(x=>typeof x==='string');
+      if(ok(e.A)&&ok(e.B)&&(e.win==='A'||e.win==='B')&&!M.has(e.id))M.set(e.id,{...e,no:++no,del:null})}
     else if(e.type==='del'){const m=M.get(e.mid);if(m&&!m.del)m.del={by:e.by,t:e.t}}
     else if(e.type==='undel'){const m=M.get(e.mid);if(m)m.del=null}
-    else if(e.type==='reset'){M.clear();no=0}}
+    else if(e.type==='reset'){if(undone.has(e.eid))continue;M.clear();no=0;lastReset=e}}
   const pendIds=new Set(pend.concat(sent).map(e=>e.eid));
   M.forEach(m=>m.pending=pendIds.has(m.eid));
   return{P,M}}
@@ -255,7 +259,7 @@ function stats(){const s={},pc={},pk=(a,b)=>a<b?a+'|'+b:b+'|'+a;
   return{s,pc,pk}}
 function ranked(){const{s}=stats();const r=Object.values(s).sort((a,b)=>(b.pts-a.pts)||(b.w-a.w)||(a.l-b.l)||a.name.localeCompare(b.name,'vi'));
   r.forEach((x,i)=>x.rank=i&&x.pts===r[i-1].pts&&x.w===r[i-1].w?r[i-1].rank:i+1);return r}
-const key4=m=>[...m.A,...m.B].sort().join('|');
+const key4=m=>[[...m.A].sort().join('+'),[...m.B].sort().join('+')].sort().join(' vs ');
 const findDup=(A,B,t)=>{const k=key4({A,B});return live().find(m=>key4(m)===k&&Math.abs(m.t-t)<DUP_MS)};
 function commit(){ST=reduce(log.concat(sent,pend));persist();render()}
 function addEvent(e){if(navigator.onLine===false)net=false;e.eid=uid();e.t=e.t||Date.now();e.by=me;if(mode==='local')log.push(e);else pend.push(e);commit();flush();return e}
@@ -270,9 +274,11 @@ async function pull(full){
   net=true;
   if(r.status===200&&r.j&&Array.isArray(r.j.events)){
     if(mode==='local'){pend=log.concat(pend);log=[];mode='remote';return pull(true)} // dữ liệu nhập lúc chưa có máy chủ → gửi lên
-    mode='remote';
+    const before=log.length+'/'+sent.length,wasMode=mode;mode='remote';
     if(full||r.j.since===0)log=r.j.events;else if(r.j.total<log.length)return pull(true);else log=log.concat(r.j.events);
-    const have=new Set(log.map(e=>e.eid));sent=sent.filter(e=>!have.has(e.eid));commit();
+    const have=new Set(log.map(e=>e.eid));sent=sent.filter(e=>!have.has(e.eid));
+    if(full||before!==log.length+'/'+sent.length||wasMode!=='remote')commit();else renderSync();
+    if(pend.length)flush();
   }else if(r.status===404||r.status===503||r.status===405)goLocal();
   else renderSync()}
 let busy=false;
@@ -292,6 +298,7 @@ addEventListener('online',()=>{net=true;flush()});
 
 /* ===== Ghi trận: từng bước ===== */
 const W={step:null,team:[],opp:[],saved:null,dupSkipped:false};
+const dm=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getDate())+'/'+z(d.getMonth()+1)};
 const hm=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getHours())+':'+z(d.getMinutes())};
 const team=ids=>ids.map(i=>esc(nm(i))).join(' + '),teamT=ids=>ids.map(nm).join(' + ');
 function startPlay(){W.saved=null;W.dupSkipped=false;W.opp=[];W.team=me&&ST.P.get(me)&&ST.P.get(me).on?[me]:[];W.step=W.team.length?'partner':'me';renderPlay()}
@@ -366,7 +373,7 @@ function renderHist(){const all=[...ST.M.values()].reverse(),L=fMine?all.filter(
   $('#hHint').textContent=`${live().length} trận đã ghi${pend.length?` · ${pend.length} đang chờ gửi`:''}. Trận ghi nhầm: bấm thùng rác để xóa rồi ghi lại.`;
   $('#hist').innerHTML=L.length?L.map(m=>{const [Wt,Lt]=m.win==='A'?[m.A,m.B]:[m.B,m.A];
     return`<li class="${m.del?'x':''}"><div class="hd"><span><span class="w">${team(Wt)}</span> thắng <span class="l">${team(Lt)}</span></span>
-    <small>#${m.no} · ${hm(m.t)} ${new Date(m.t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})} · ghi bởi ${esc(nm(m.by))}${m.pending?'<span class="pend">chờ gửi</span>':''}${m.del?` · đã xóa bởi ${esc(nm(m.del.by))}`:''}</small></div>
+    <small>#${m.no} · ${hm(m.t)} ${dm(m.t)} ${m.by&&ST.P.get(m.by)?' · ghi bởi '+esc(nm(m.by)):''}${m.pending?'<span class="pend">chờ gửi</span>':''}${m.del?` · đã xóa bởi ${esc(nm(m.del.by))}`:''}</small></div>
     ${m.del?`<button class="rs" data-un="${m.id}">Khôi phục</button>`:`<button class="ib" data-del="${m.id}" aria-label="Xóa trận ${m.no}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`}</li>`}).join('')
   :`<li class="empty" style="display:block">${fMine?'Bạn chưa có trận nào.':'Chưa có trận nào.'} Vào tab Ghi trận để bắt đầu.</li>`}
 $('#hist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
@@ -383,10 +390,13 @@ function renderSet(){const{s}=stats(),P=players();$('#meName').textContent=me&&S
   if(!document.activeElement||!document.activeElement.closest('#plist'))
     $('#plist').innerHTML=P.map(p=>`<li><input value="${esc(p.name)}" maxlength="24" data-id="${p.id}" aria-label="Tên ${esc(p.name)}" enterkeyhint="done"><span class="g num">${s[p.id].g} trận</span>
       <button class="ib" data-off="${p.id}" ${P.length<=MIN?'disabled style="opacity:.3"':''} aria-label="Bớt ${esc(p.name)}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join('');
+  $('#unreset').hidden=!lastReset;if(lastReset)$('#unreset').textContent='Hoàn tác reset lúc '+hm(lastReset.t);
   $('#pAdd').disabled=P.length>=MAX;$('#pAdd').textContent=P.length>=MAX?'Tối đa 12 người':'+ Thêm người chơi';
   $('#dataInfo').textContent=mode==='remote'?'Dữ liệu dùng chung: ai mở link cũng thấy cùng một bảng điểm. Mỗi trận là một dòng riêng nên không ai ghi đè lên ai.':'Chưa nối được máy chủ chung, dữ liệu đang lưu trên máy này. Khi nối được, các trận sẽ tự gửi lên.'}
 $('#plist').addEventListener('focusout',e=>{const t=e.target;if(t.tagName!=='INPUT')return;const p=ST.P.get(t.dataset.id),v=t.value.trim().slice(0,24);
-  if(p&&v&&v!==p.name)addEvent({type:'player',id:p.id,name:v});else if(p&&!v)t.value=p.name;setTimeout(renderSet,0)});
+  const taken=v&&players().some(x=>x.id!==t.dataset.id&&x.name.toLowerCase()===v.toLowerCase());
+  if(taken){t.value=p.name;toast('Đã có người tên "'+v+'"')}
+  else if(p&&v&&v!==p.name)addEvent({type:'player',id:p.id,name:v});else if(p&&!v)t.value=p.name;setTimeout(renderSet,0)});
 $('#plist').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('#plist').onclick=async e=>{const b=e.target.closest('[data-off]');if(!b||players().length<=MIN)return;const id=b.dataset.off,g=stats().s[id].g;
   if(await dlg({title:`Bớt ${nm(id)}?`,text:g?`Người này đã chơi ${g} trận. Các trận vẫn giữ trong lịch sử nhưng người này rời bảng xếp hạng.`:'Có thể thêm lại sau.',ok:'Bớt người',danger:1})){addEvent({type:'player-off',id});toast('Đã bớt '+nm(id))}};
@@ -395,8 +405,9 @@ $('#pNames').onclick=async()=>{if(await dlg({title:'Khôi phục tên mặc đ�
 $('#meChange').onclick=()=>{W.team=[];W.step='me';go('vPlay');renderPlay()};
 $('#reload').onclick=async()=>{await pull(true);toast(mode==='remote'?'Đã tải dữ liệu mới nhất':'Chưa nối được máy chủ chung')};
 $('#reset').onclick=async()=>{if(!live().length){toast('Chưa có điểm nào để reset');return}
-  const v=await dlg({title:'Reset điểm cả nhóm?',text:`Xóa toàn bộ ${live().length} trận, mọi người về 0 điểm. Không khôi phục được.\nGõ RESET để xác nhận.`,input:'',ok:'Reset điểm',danger:1});
-  if(v!=null&&String(v).trim().toUpperCase()==='RESET'){addEvent({type:'reset'});toast('Đã reset điểm')}else if(v!=null)toast('Chưa gõ đúng chữ RESET')};
+  const v=await dlg({title:'Reset điểm cả nhóm?',text:`Xóa toàn bộ ${live().length} trận, mọi người về 0 điểm.\nCó thể hoàn tác trong tab Cài đặt nếu bấm nhầm.\nGõ RESET để xác nhận.`,input:'',ok:'Reset điểm',danger:1});
+  if(v!=null&&String(v).trim().toUpperCase()==='RESET'){const r=addEvent({type:'reset'});toast('Đã reset điểm','Hoàn tác',()=>addEvent({type:'unreset',rid:r.eid}))}else if(v!=null)toast('Chưa gõ đúng chữ RESET')};
+$('#unreset').onclick=async()=>{if(!lastReset)return;if(await dlg({title:'Hoàn tác reset?',text:`Lấy lại toàn bộ điểm trước lần reset lúc ${hm(lastReset.t)} (do ${nm(lastReset.by)} bấm).`,ok:'Lấy lại điểm'})){addEvent({type:'unreset',rid:lastReset.eid});toast('Đã lấy lại điểm trước reset')}};
 
 /* ===== Hộp thoại, thông báo, tab ===== */
 let dCb=null;

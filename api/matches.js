@@ -5,8 +5,26 @@
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const KEY = process.env.PB_KEY || 'pickleball-lhc:events';
-const TYPES = ['player', 'player-off', 'names-default', 'match', 'del', 'undel', 'reset'];
-const DUP_MS = 20 * 60 * 1000; // cùng 4 người trong 20 phút = nghi trùng
+const TYPES = ['player', 'player-off', 'names-default', 'match', 'del', 'undel', 'reset', 'unreset'];
+const str = (v, n = 40) => typeof v === 'string' && v.trim().length > 0 && v.length <= n;
+// Kiểm tra kỹ từng loại sự kiện để dữ liệu lỗi không làm hỏng app của cả nhóm
+function valid(ev) {
+  if (!ev || typeof ev !== 'object' || !TYPES.includes(ev.type) || !str(ev.eid, 60)) return false;
+  if (JSON.stringify(ev).length > 2000) return false;
+  if (ev.by != null && !str(ev.by)) return false;
+  switch (ev.type) {
+    case 'player': return str(ev.id) && str(ev.name);
+    case 'player-off': return str(ev.id);
+    case 'match': {
+      const pair = (a) => Array.isArray(a) && a.length === 2 && a.every((x) => str(x));
+      return str(ev.id) && pair(ev.A) && pair(ev.B) && ['A', 'B'].includes(ev.win) && new Set([...ev.A, ...ev.B]).size === 4;
+    }
+    case 'del': case 'undel': return str(ev.mid);
+    case 'unreset': return str(ev.rid, 60);
+    default: return true;
+  }
+}
+const DUP_MS = 15 * 60 * 1000; // cùng 2 cặp trong 15 phút = nghi trùng
 
 async function redis(cmd) {
   const r = await fetch(URL_, {
@@ -19,7 +37,8 @@ async function redis(cmd) {
   return j.result;
 }
 
-const key4 = (e) => [...e.A, ...e.B].map(String).sort().join('|');
+// Cùng đội hình: 2 cặp giống hệt nhau (không tính đội nào bên nào). Xoay cặp với cùng 4 người KHÔNG bị coi là trùng.
+const key4 = (e) => [[...e.A].map(String).sort().join('+'), [...e.B].map(String).sort().join('+')].sort().join(' vs ');
 
 function findDup(events, ev) {
   const live = new Map();
@@ -49,11 +68,8 @@ module.exports = async (req, res) => {
       let b = req.body;
       if (typeof b === 'string') b = JSON.parse(b || '{}');
       const ev = b && b.event;
-      const ok = ev && typeof ev === 'object' && TYPES.includes(ev.type) && typeof ev.eid === 'string'
-        && JSON.stringify(ev).length < 2000;
-      if (!ok) return res.status(400).json({ error: 'bad_event' });
-      if (ev.type === 'match' && !(Array.isArray(ev.A) && Array.isArray(ev.B) && ev.A.length === 2 && ev.B.length === 2 && ['A', 'B'].includes(ev.win)))
-        return res.status(400).json({ error: 'bad_match' });
+      if (!valid(ev)) return res.status(400).json({ error: 'bad_event' });
+      if (typeof ev.t !== 'number' || !isFinite(ev.t)) ev.t = Date.now();
 
       const recent = (await redis(['LRANGE', KEY, -400, -1])).map((s) => JSON.parse(s));
       if (recent.some((e) => e.eid === ev.eid)) return res.status(200).json({ ok: true, again: true }); // gửi lại do mạng chập chờn

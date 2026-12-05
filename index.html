@@ -27,7 +27,8 @@
 --tab:66px;--safe:env(safe-area-inset-bottom,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+html{min-height:100%;background:var(--bg)}
+body{min-height:calc(100vh + env(safe-area-inset-top,0px));margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
@@ -149,8 +150,8 @@ body.nav .wnav{display:block}
 </style>
 <section class="view" id="vRank">
   <div class="card" id="rankCard"></div>
-  <div class="card sug"><h2 class="h2" id="sugT">Gợi ý trận tiếp</h2><p class="hint">Ưu tiên người ít trận, cặp ít ghép chung.</p><div class="mu" id="sugMu"></div>
-    <div class="row"><button class="use" id="sugUse">Ghi trận này</button><button class="alt" id="sugAlt">Gợi ý khác</button></div></div>
+  <div class="card sug"><h2 class="h2" id="sugT">Gợi ý trận tiếp</h2><p class="hint" data-t="sugHint">Ưu tiên người ít trận, cặp ít ghép chung.</p><div class="mu" id="sugMu"></div>
+    <div class="row"><button class="use" id="sugUse" data-t="sugUse">Ghi trận này</button><button class="alt" id="sugAlt" data-t="sugAlt">Gợi ý khác</button></div></div>
 </section>
 
 <style>
@@ -173,9 +174,9 @@ body.nav .wnav{display:block}
 </style>
 <section class="view" id="vHist">
   <div class="card">
-    <h2 class="h2">Lịch sử trận</h2>
+    <h2 class="h2" data-t="histT">Lịch sử trận</h2>
     <p class="hint" id="hHint"></p>
-    <div class="seg" style="margin-bottom:6px"><button id="fMine" class="on">Trận của tôi</button><button id="fAll">Cả nhóm</button></div>
+    <div class="seg" style="margin-bottom:6px"><button id="fMine" class="on" data-t="fMine">Trận của tôi</button><button id="fAll" data-t="fAll">Cả nhóm</button></div>
     <ul class="hl" id="hist"></ul>
     <div id="delBox"></div>
   </div>
@@ -195,24 +196,28 @@ body.nav .wnav{display:block}
 .steps{margin:0;padding-left:20px;font-size:15px;line-height:1.6}.steps b{color:var(--gT)}
 </style>
 <section class="view" id="vSet">
-  <div class="card"><div class="kv"><div id="meBox"></div><button class="ghost" id="meChange">Đổi</button></div></div>
+  <div class="card"><div class="kv"><div id="meBox"></div><button class="ghost" id="meChange" data-t="change">Đổi</button></div></div>
   <div class="card">
-    <h2 class="h2">Người chơi <span id="pCount" style="font-size:14px;color:var(--mute);font-weight:600"></span></h2>
-    <p class="hint">Chạm vào tên để sửa. Từ 4 đến 12 người.</p>
+    <h2 class="h2"><span data-t="playersT">Người chơi</span> <span id="pCount" style="font-size:14px;color:var(--mute);font-weight:600"></span></h2>
+    <p class="hint" data-t="playersHint">Chạm vào tên để sửa. Từ 4 đến 12 người.</p>
     <ul class="pl" id="plist"></ul>
-    <div class="pb"><button class="ghost add" id="pAdd">+ Thêm người</button><button class="ghost" id="pNames">Tên mặc định</button></div>
+    <div class="pb"><button class="ghost add" id="pAdd">+ Thêm người</button><button class="ghost" id="pNames" data-t="pNames">Tên mặc định</button></div>
   </div>
   <div class="card">
-    <h2 class="h2">Giao diện</h2>
-    <p class="hint">Chơi ngoài nắng nên chọn Sáng cho dễ đọc.</p>
-    <div class="seg" id="theme"><button data-t="auto">Tự động</button><button data-t="light">Sáng</button><button data-t="dark">Tối</button></div>
+    <h2 class="h2" data-t="themeT">Giao diện</h2>
+    <p class="hint" data-t="themeHint">Chơi ngoài nắng nên chọn Sáng cho dễ đọc.</p>
+    <div class="seg" id="theme"><button data-th="auto" data-t="thAuto">Tự động</button><button data-th="light" data-t="thLight">Sáng</button><button data-th="dark" data-t="thDark">Tối</button></div>
+  </div>
+  <div class="card">
+    <h2 class="h2">Ngôn ngữ · Language</h2>
+    <div class="seg" id="lang"><button data-lg="vi">Tiếng Việt</button><button data-lg="en">English</button></div>
   </div>
   <div class="card" id="instCard"></div>
   <div class="card">
-    <h2 class="h2">Dữ liệu</h2>
+    <h2 class="h2" data-t="dataT">Dữ liệu</h2>
     <p class="hint" id="dataInfo"></p>
-    <div class="pb"><button class="ghost" id="reload">Tải lại</button><button class="ghost warn" id="reset">Reset điểm</button></div>
-    <button class="ghost" id="unreset" hidden style="width:100%;margin-top:10px">Hoàn tác reset</button>
+    <div class="pb"><button class="ghost" id="reload" data-t="reload">Tải lại</button><button class="ghost warn" id="reset" data-t="reset">Reset điểm</button></div>
+    <button class="ghost" id="unreset" hidden style="width:100%;margin-top:10px"></button>
   </div>
 </section>
 </main>
@@ -240,12 +245,12 @@ body.nav .wnav{display:block}
 .cancel{background:var(--bg);border:2px solid var(--line)!important}
 .ok{background:var(--g);color:#fff}.ok.danger{background:#c4232c}
 </style>
-<div class="wnav" id="wnav"><div class="in"><button class="back" id="wBack"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Quay lại</button><span class="st" id="wStep"></span></div></div>
+<div class="wnav" id="wnav"><div class="in"><button class="back" id="wBack"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg><span data-t="back">Quay lại</span></button><span class="st" id="wStep"></span></div></div>
 <nav class="tabs"><div class="in" id="tabs">
-  <button data-v="vPlay" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Ghi trận</button>
-  <button data-v="vRank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V12M10 20V5M16 20v-6M22 20H2"/></svg>Xếp hạng</button>
-  <button data-v="vHist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lịch sử</button>
-  <button data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</button>
+  <button data-v="vPlay" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span data-t="tabPlay">Ghi trận</span></button>
+  <button data-v="vRank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V12M10 20V5M16 20v-6M22 20H2"/></svg><span data-t="tabRank">Xếp hạng</span></button>
+  <button data-v="vHist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="tabHist">Lịch sử</span></button>
+  <button data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-t="tabSet">Cài đặt</span></button>
 </div></nav>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tAct"></button></div>
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true"><h3 id="dT"></h3><p id="dP"></p><div id="dX"></div><div class="db"><button class="cancel" id="dNo"></button><button class="ok" id="dOk"></button></div></div></div>
@@ -256,10 +261,98 @@ const API='/api/matches',MIN=4,MAX=12,DUP_MS=15*60*1000;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const defName=i=>'Người chơi '+i;
 const fmt=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
 const buzz=(p=12)=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const LS={get(k,d){try{const v=localStorage.getItem('pbl-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pbl-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ===== Ngôn ngữ / Language ===== */
+let lang=LS.get('lang','vi');if(lang!=='en')lang='vi';
+const TX={
+vi:{
+  sugHint:'Ưu tiên người ít trận, cặp ít ghép chung.',sugUse:'Ghi trận này',sugAlt:'Gợi ý khác',sugNext:'Gợi ý trận tiếp',sugFirst:'Gợi ý trận đầu tiên',
+  histT:'Lịch sử trận',fMine:'Trận của tôi',fAll:'Cả nhóm',change:'Đổi',playersT:'Người chơi',playersHint:'Chạm vào tên để sửa. Từ 4 đến 12 người.',pNames:'Tên mặc định',
+  themeT:'Giao diện',themeHint:'Chơi ngoài nắng nên chọn Sáng cho dễ đọc.',thAuto:'Tự động',thLight:'Sáng',thDark:'Tối',dataT:'Dữ liệu',reload:'Tải lại',reset:'Reset điểm',back:'Quay lại',
+  tabPlay:'Ghi trận',tabRank:'Xếp hạng',tabHist:'Lịch sử',tabSet:'Cài đặt',ok:'Đồng ý',cancel:'Hủy',close:'Đóng',done:'Xong',save:'Lưu',
+  defName:i=>'Người chơi '+i,
+  sLocal:'Lưu trên máy',sConn:'Đang kết nối…',sSending:'Đang gửi…',sWait:n=>'Chờ mạng · '+n,sOff:'Mất mạng',sOk:'Đã đồng bộ',
+  dupT:'Có thể bị trùng',dupX:(a,b,by,t,no)=>`${a} vs ${b} đã được ${by} ghi lúc ${t}${no?` (trận #${no})`:''}.\nĐây có phải cùng một trận không?`,dupYes:'Trận khác, vẫn ghi',dupNo:'Đúng trận đó',dupSkip:'Đã bỏ qua, không ghi trùng',someone:'ai đó',
+  instZalo:'Đang mở trong Zalo. Bấm <b>⋯</b> ở góc trên → <b>Mở bằng trình duyệt</b>, rồi thêm app vào màn hình chính.',
+  instIOS:'Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên) ở thanh dưới của Safari → <b>Thêm vào MH chính</b>.',
+  instPrompt:'Cài app để mở toàn màn hình, có biểu tượng LHC trên điện thoại.',instAndroid:'Bấm <b>⋮</b> của Chrome → <b>Thêm vào màn hình chính</b>.',
+  installed:'Đã cài app',hint:'<b>Thêm app vào màn hình chính</b> để mở toàn màn hình, không còn thanh trình duyệt.',how:'Cách làm',inst:'Cài',hideHint:'Ẩn gợi ý',
+  hintHidden:'Xem lại cách cài trong tab Cài đặt',a2hs:'Thêm vào màn hình chính',gotIt:'Đã hiểu',
+  instCardT:'Cài app vào điện thoại',instCardP:'Mở toàn màn hình, có biểu tượng LHC, không còn thanh trình duyệt.',instApp:'Cài app',
+  who:'Bạn là ai?',whoS:'Chọn tên của bạn. Máy sẽ nhớ cho lần sau.',youAre:n=>`Bạn là <b>${n}</b>`,notMe:'Không phải tôi',partner:'Bạn đánh cặp với ai?',partnerS:'Chạm vào tên đồng đội.',
+  opp:'Đối thủ là ai?',oppS:n=>'Chọn 2 người'+(n?` · đã chọn ${n}/2`:'')+'.',res:'Kết quả trận?',resS:'Chạm một lần là ghi luôn, nhầm thì Hoàn tác.',
+  won:'THẮNG',lost:'THUA',teamWon:t=>t+' thắng',teamLost:t=>t+' thua',addNew:'+ Thêm tên mới',addNewT:'Thêm tên mới',step:(i,n)=>`Bước ${i}/${n}`,
+  noDup:'Không ghi trùng',recorded:n=>'Đã ghi trận #'+n,dupBefore:'Trận này đã có người ghi trước.',sendingAll:'Đang gửi cho cả nhóm…',offlineLater:'Mất mạng — sẽ tự gửi khi có sóng.',
+  savedLocal:'Đã lưu trên máy này.',allSee:'Cả nhóm đã thấy kết quả.',mine:(n,r,p,w,l)=>`${n}: hạng <b>${r}</b> · <b>${p}</b> điểm · ${w} thắng ${l} thua`,
+  recNew:'Ghi trận mới',undoThis:'Hoàn tác trận vừa ghi',undone:n=>'Đã hoàn tác trận #'+n,
+  noMatches:'Chưa có trận nào',noMatchesP:'Bảng xếp hạng sẽ hiện sau trận đầu tiên.',firstMatch:'Ghi trận đầu tiên',rankT:'Bảng xếp hạng',copy:'Sao chép',rankHint:'Xếp theo điểm, rồi số trận thắng.',
+  thRank:'Hạng',thName:'Tên',thPts:'Điểm',thWL:'Thắng–<br>Thua',thG:'Trận',you:'Bạn',played:g=>g+' trận',
+  board:(d,n)=>`🏓 BẢNG ĐIỂM PICKLEBALL – LONG HẬU\n📅 ${d} · ${n} trận\n━━━━━━━━━━━━━━━\n`,boardRow:(m,r,n,p,w,l,g)=>`${m} ${r}. ${n}: ${p} điểm (${w} thắng/${l} thua · ${g} trận)\n`,
+  copied:'Đã sao chép — dán vào nhóm Zalo nhé',copyT:'Sao chép bảng điểm',copyP:'Giữ ngón tay trên ô để chọn và sao chép.',
+  by:n=>' · '+n+' ghi',pend:'chờ gửi',delBy:n=>' · đã xóa bởi '+n,restore:'Khôi phục',delA:n=>'Xóa trận '+n,
+  histHint:(n,mine,p)=>`${n} trận${mine?' của bạn':' của cả nhóm'}${p?` · ${p} đang chờ gửi`:''}. Ghi nhầm thì bấm thùng rác rồi ghi lại.`,
+  noMine:'Bạn chưa có trận nào.',noAll:'Chưa có trận nào.',delToggle:(n,o)=>`${n} trận đã xóa · ${o?'Ẩn':'Xem'}`,deleted:'Đã xóa',
+  justDel:n=>'Trận này vừa bị '+n+' xóa',delT:n=>`Xóa trận #${n}?`,delP:(w,l)=>`${w} thắng ${l}\nTrận sẽ được chuyển vào mục "đã xóa", có thể khôi phục.`,delOk:'Xóa trận',
+  delDone:n=>'Đã xóa trận #'+n,restored:'Đã khôi phục',
+  meLabel:'Bạn là',notChosen:'Chưa chọn',nPlayers:n=>'· '+n+' người',editA:n=>'Sửa tên '+n,removeA:n=>'Bớt '+n,addP:'+ Thêm người',maxP:'Đủ 12 người',
+  editT:'Sửa tên',editP:'Tên mới hiện cho cả nhóm, kể cả trong lịch sử cũ.',saveName:'Lưu tên',emptyName:'Tên không được để trống',taken:n=>`Đã có người tên "${n}"`,takenG:'Đã có người tên này',
+  renamed:n=>'Đã đổi tên thành '+n,rmT:n=>`Bớt ${n}?`,rmP:(n,g)=>g?`Người này đã chơi ${g} trận. Các trận vẫn giữ trong lịch sử nhưng người này rời bảng xếp hạng.`:'Có thể thêm lại sau.',rmOk:'Bớt người',removed:n=>'Đã bớt '+n,
+  addT:'Thêm người chơi',addPrompt:'Nhập tên người chơi.',added:n=>'Đã thêm '+n,
+  defT:'Đặt lại tên mặc định?',defP:'Mọi tên trở về "Người chơi 1", "Người chơi 2"… cho cả nhóm. Điểm giữ nguyên.',defOk:'Đặt lại',
+  dataRemote:'Dữ liệu dùng chung: ai mở link cũng thấy cùng một bảng điểm. Mỗi trận là một dòng riêng nên không ai ghi đè lên ai.',
+  dataLocal:'Chưa nối được máy chủ chung, dữ liệu đang lưu trên máy này. Khi nối được, các trận sẽ tự gửi lên.',
+  upToDate:'Đã tải dữ liệu mới nhất',noServer:'Chưa nối được máy chủ chung',
+  noReset:'Chưa có điểm nào để reset',resetT:'Reset điểm cả nhóm?',resetP:n=>`Xóa toàn bộ ${n} trận, mọi người về 0 điểm.\nCó thể hoàn tác trong tab Cài đặt nếu bấm nhầm.\nGõ RESET để xác nhận.`,
+  resetOk:'Reset điểm',resetDone:'Đã reset điểm',undo:'Hoàn tác',typeReset:'Chưa gõ đúng chữ RESET',unresetBtn:t=>'Hoàn tác reset lúc '+t,
+  unresetT:'Hoàn tác reset?',unresetP:(t,n)=>`Lấy lại toàn bộ điểm trước lần reset lúc ${t} (do ${n} bấm).`,unresetOk:'Lấy lại điểm',unresetDone:'Đã lấy lại điểm trước reset'},
+en:{
+  sugHint:'Favours players with fewer matches and new pairings.',sugUse:'Record this match',sugAlt:'Another idea',sugNext:'Suggested next match',sugFirst:'Suggested first match',
+  histT:'Match history',fMine:'My matches',fAll:'Everyone',change:'Change',playersT:'Players',playersHint:'Tap a name to edit. 4 to 12 players.',pNames:'Default names',
+  themeT:'Appearance',themeHint:'In bright sunlight, Light is easier to read.',thAuto:'Auto',thLight:'Light',thDark:'Dark',dataT:'Data',reload:'Reload',reset:'Reset scores',back:'Back',
+  tabPlay:'Record',tabRank:'Ranking',tabHist:'History',tabSet:'Settings',ok:'OK',cancel:'Cancel',close:'Close',done:'Done',save:'Save',
+  defName:i=>'Player '+i,
+  sLocal:'On this phone',sConn:'Connecting…',sSending:'Sending…',sWait:n=>'Offline · '+n,sOff:'Offline',sOk:'Synced',
+  dupT:'Possible duplicate',dupX:(a,b,by,t,no)=>`${by} already recorded ${a} vs ${b} at ${t}${no?` (match #${no})`:''}.\nIs this the same match?`,dupYes:'Different match, record it',dupNo:'Same match',dupSkip:'Skipped, no duplicate recorded',someone:'someone',
+  instZalo:'You are inside Zalo. Tap <b>⋯</b> at the top → <b>Open in browser</b>, then add the app to your home screen.',
+  instIOS:'Tap <b>Share</b> (the square with an arrow) in Safari’s bottom bar → <b>Add to Home Screen</b>.',
+  instPrompt:'Install the app to open it full screen with the LHC icon.',instAndroid:'Tap Chrome’s <b>⋮</b> menu → <b>Add to Home screen</b>.',
+  installed:'App installed',hint:'<b>Add the app to your home screen</b> to open it full screen, without browser bars.',how:'How',inst:'Install',hideHint:'Hide tip',
+  hintHidden:'Install steps are in Settings',a2hs:'Add to Home Screen',gotIt:'Got it',
+  instCardT:'Install on your phone',instCardP:'Full screen with the LHC icon, no browser bars.',instApp:'Install app',
+  who:'Who are you?',whoS:'Pick your name. This phone will remember it.',youAre:n=>`You are <b>${n}</b>`,notMe:'Not me',partner:'Who is your partner?',partnerS:'Tap your partner’s name.',
+  opp:'Who are your opponents?',oppS:n=>'Pick 2 players'+(n?` · ${n}/2 picked`:'')+'.',res:'Result?',resS:'One tap records it. Undo if you slip.',
+  won:'WON',lost:'LOST',teamWon:t=>t+' won',teamLost:t=>t+' lost',addNew:'+ Add new name',addNewT:'Add new name',step:(i,n)=>`Step ${i}/${n}`,
+  noDup:'Not recorded twice',recorded:n=>'Match #'+n+' recorded',dupBefore:'Someone already recorded this match.',sendingAll:'Sending to the group…',offlineLater:'Offline — it will send when you are back online.',
+  savedLocal:'Saved on this phone.',allSee:'Everyone can see the result.',mine:(n,r,p,w,l)=>`${n}: rank <b>${r}</b> · <b>${p}</b> pts · ${w} won ${l} lost`,
+  recNew:'Record another',undoThis:'Undo this match',undone:n=>'Undid match #'+n,
+  noMatches:'No matches yet',noMatchesP:'The ranking appears after the first match.',firstMatch:'Record the first match',rankT:'Ranking',copy:'Copy',rankHint:'Sorted by points, then wins.',
+  thRank:'Rank',thName:'Name',thPts:'Pts',thWL:'Won–<br>Lost',thG:'Played',you:'You',played:g=>g+' played',
+  board:(d,n)=>`🏓 PICKLEBALL SCOREBOARD – LONG HAU\n📅 ${d} · ${n} matches\n━━━━━━━━━━━━━━━\n`,boardRow:(m,r,n,p,w,l,g)=>`${m} ${r}. ${n}: ${p} pts (${w} won/${l} lost · ${g} played)\n`,
+  copied:'Copied — paste it into your group chat',copyT:'Copy scoreboard',copyP:'Press and hold the text to select and copy it.',
+  by:n=>' · by '+n,pend:'pending',delBy:n=>' · deleted by '+n,restore:'Restore',delA:n=>'Delete match '+n,
+  histHint:(n,mine,p)=>`${n} ${n===1?'match':'matches'}${mine?' with you':' in the group'}${p?` · ${p} waiting to send`:''}. Wrong entry? Tap the bin and record it again.`,
+  noMine:'You have no matches yet.',noAll:'No matches yet.',delToggle:(n,o)=>`${n} deleted · ${o?'Hide':'Show'}`,deleted:'Deleted',
+  justDel:n=>n+' just deleted this match',delT:n=>`Delete match #${n}?`,delP:(w,l)=>`${w} beat ${l}\nIt moves to "deleted" and can be restored.`,delOk:'Delete',
+  delDone:n=>'Deleted match #'+n,restored:'Restored',
+  meLabel:'You are',notChosen:'Not chosen',nPlayers:n=>'· '+n+' players',editA:n=>'Edit '+n,removeA:n=>'Remove '+n,addP:'+ Add player',maxP:'12 players max',
+  editT:'Edit name',editP:'The new name shows for everyone, including past matches.',saveName:'Save',emptyName:'The name can’t be empty',taken:n=>`"${n}" is already taken`,takenG:'That name is taken',
+  renamed:n=>'Renamed to '+n,rmT:n=>`Remove ${n}?`,rmP:(n,g)=>g?`${n} has played ${g} matches. They stay in the history, but ${n} leaves the ranking.`:'You can add them back later.',rmOk:'Remove',removed:n=>'Removed '+n,
+  addT:'Add player',addPrompt:'Enter a player name.',added:n=>'Added '+n,
+  defT:'Reset to default names?',defP:'All names go back to "Player 1", "Player 2"… for everyone. Scores stay.',defOk:'Reset names',
+  dataRemote:'Shared data: anyone with the link sees the same scoreboard. Each match is its own entry, so nobody overwrites anyone.',
+  dataLocal:'Not connected to the shared server yet, so data is saved on this phone. Matches upload automatically once connected.',
+  upToDate:'Up to date',noServer:'Shared server not reachable',
+  noReset:'No scores to reset',resetT:'Reset everyone’s scores?',resetP:n=>`Clears all ${n} matches; everyone goes back to 0.\nYou can undo this in Settings.\nType RESET to confirm.`,
+  resetOk:'Reset scores',resetDone:'Scores reset',undo:'Undo',typeReset:'Type RESET exactly',unresetBtn:t=>'Undo reset from '+t,
+  unresetT:'Undo the reset?',unresetP:(t,n)=>`Bring back all scores from before the ${t} reset (by ${n}).`,unresetOk:'Restore scores',unresetDone:'Scores restored'}};
+const T=(k,...a)=>{const v=TX[lang][k];return typeof v==='function'?v(...a):v};
+const defName=i=>T('defName',i);
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===lang))}
+
 const ICON={trash:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
   x:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   pen:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>',
@@ -281,17 +374,19 @@ const persist=()=>{LS.set('log',log);LS.set('sent',sent);LS.set('pend',pend);LS.
 let lastReset=null;
 function reduce(evs){const P=new Map(),M=new Map(),seen=new Set();let ord=10,no=0;lastReset=null;
   const undone=new Set(evs.filter(e=>e&&e.type==='unreset').map(e=>e.rid));
-  for(let i=1;i<=6;i++)P.set('p'+i,{id:'p'+i,name:defName(i),on:true,ord:i});
+  // Tên mặc định không lưu cứng: mỗi máy hiện theo ngôn ngữ đang chọn ("Người chơi 1" / "Player 1")
+  for(let i=1;i<=6;i++)P.set('p'+i,{id:'p'+i,n:null,def:i,on:true,ord:i});
   for(const e of evs){if(!e||typeof e!=='object'||seen.has(e.eid))continue;seen.add(e.eid);
     if(typeof e.t!=='number')e.t=0;
-    if(e.type==='player'){if(typeof e.id!=='string')continue;const n=String(e.name??'').trim().slice(0,40)||'?';const p=P.get(e.id);if(p){p.name=n;p.on=true}else P.set(e.id,{id:e.id,name:n,on:true,ord:++ord})}
+    if(e.type==='player'){if(typeof e.id!=='string')continue;const n=String(e.name??'').trim().slice(0,40)||'?';const p=P.get(e.id);if(p){p.n=n;p.on=true}else P.set(e.id,{id:e.id,n,def:0,on:true,ord:++ord})}
     else if(e.type==='player-off'){const p=P.get(e.id);if(p)p.on=false}
-    else if(e.type==='names-default'){let i=0;[...P.values()].filter(p=>p.on).sort((a,b)=>a.ord-b.ord).forEach(p=>p.name=defName(++i))}
+    else if(e.type==='names-default'){let i=0;[...P.values()].filter(p=>p.on).sort((a,b)=>a.ord-b.ord).forEach(p=>{p.n=null;p.def=++i})}
     else if(e.type==='match'){const ok=a=>Array.isArray(a)&&a.length===2&&a.every(x=>typeof x==='string');
       if(ok(e.A)&&ok(e.B)&&(e.win==='A'||e.win==='B')&&!M.has(e.id))M.set(e.id,{...e,no:++no,del:null})}
     else if(e.type==='del'){const m=M.get(e.mid);if(m&&!m.del)m.del={by:e.by,t:e.t}}
     else if(e.type==='undel'){const m=M.get(e.mid);if(m)m.del=null}
     else if(e.type==='reset'){if(undone.has(e.eid))continue;M.clear();no=0;lastReset=e}}
+  P.forEach(p=>p.name=p.n??defName(p.def));
   const pendIds=new Set(pend.concat(sent).map(e=>e.eid));
   M.forEach(m=>m.pending=pendIds.has(m.eid));
   return{P,M}}
@@ -303,7 +398,7 @@ function stats(){const s={},pc={},pk=(a,b)=>a<b?a+'|'+b:b+'|'+a;
   players().forEach(p=>s[p.id]={id:p.id,name:p.name,pts:0,w:0,l:0,g:0});
   live().forEach(m=>{[[m.A,m.win==='A'],[m.B,m.win==='B']].forEach(([t,won])=>{t.forEach(id=>{const x=s[id];if(!x)return;x.g++;won?(x.w++,x.pts++):(x.l++,x.pts--)});const k=pk(t[0],t[1]);pc[k]=(pc[k]||0)+1})});
   return{s,pc,pk}}
-function ranked(){const{s}=stats();const r=Object.values(s).sort((a,b)=>(b.pts-a.pts)||(b.w-a.w)||(a.l-b.l)||a.name.localeCompare(b.name,'vi'));
+function ranked(){const{s}=stats();const r=Object.values(s).sort((a,b)=>(b.pts-a.pts)||(b.w-a.w)||(a.l-b.l)||a.name.localeCompare(b.name,lang));
   r.forEach((x,i)=>x.rank=i&&x.pts===r[i-1].pts&&x.w===r[i-1].w?r[i-1].rank:i+1);return r}
 const key4=m=>[[...m.A].sort().join('+'),[...m.B].sort().join('+')].sort().join(' vs ');
 const findDup=(A,B,t)=>{const k=key4({A,B});return live().find(m=>key4(m)===k&&Math.abs(m.t-t)<DUP_MS)};
@@ -336,8 +431,8 @@ async function flush(){if(mode!=='remote'||busy||!pend.length)return;busy=true;
     else break}}catch(e){net=false}
   busy=false;render();if(net)pull()}
 async function serverDup(e,d){if(W.saved&&W.saved.id===e.id){W.dupSkipped=true;render()}
-  const ok=await dlg({title:'Có thể bị trùng',text:`${teamT(d.A)} vs ${teamT(d.B)} đã được ${nm(d.by)||'ai đó'} ghi lúc ${hm(d.t)}.\nĐây có phải cùng một trận không?`,ok:'Trận khác, vẫn ghi',no:'Đúng trận đó'});
-  if(ok){e.force=true;pend.push(e);W.dupSkipped=false;commit();flush()}else{toast('Đã bỏ qua, không ghi trùng')}}
+  const ok=await dlg({title:T('dupT'),text:T('dupX',teamT(d.A),teamT(d.B),ST.P.get(d.by)?nm(d.by):T('someone'),hm(d.t)),ok:T('dupYes'),no:T('dupNo')});
+  if(ok){e.force=true;pend.push(e);W.dupSkipped=false;commit();flush()}else{toast(T('dupSkip'))}}
 setInterval(()=>{if(!document.hidden){flush();pull()}},6000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 addEventListener('online',()=>{net=true;flush()});
@@ -346,24 +441,20 @@ addEventListener('online',()=>{net=true;flush()});
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const UA=navigator.userAgent,isZalo=/Zalo/i.test(UA),isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(UA);
 let promptEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEv=e;renderHint();renderSet()});
-function instText(){
-  if(isZalo)return'Đang mở trong Zalo. Bấm <b>⋯</b> ở góc trên → <b>Mở bằng trình duyệt</b>, rồi thêm app vào màn hình chính.';
-  if(isIOS)return'Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên) ở thanh dưới của Safari → <b>Thêm vào MH chính</b>.';
-  if(promptEv)return'Cài app để mở toàn màn hình, có biểu tượng LHC trên điện thoại.';
-  if(isAndroid)return'Bấm <b>⋮</b> của Chrome → <b>Thêm vào màn hình chính</b>.';
-  return''}
-async function install(){if(!promptEv)return;promptEv.prompt();try{const r=await promptEv.userChoice;if(r.outcome==='accepted'){LS.set('hintOff',1);toast('Đã cài app')}}catch(e){}promptEv=null;renderHint();renderSet()}
+function instText(){if(isZalo)return T('instZalo');if(isIOS)return T('instIOS');if(promptEv)return T('instPrompt');if(isAndroid)return T('instAndroid');return''}
+async function install(){if(!promptEv)return;promptEv.prompt();try{const r=await promptEv.userChoice;if(r.outcome==='accepted'){LS.set('hintOff',1);toast(T('installed'))}}catch(e){}promptEv=null;renderHint();renderSet()}
 function renderHint(){const h=$('#hint');if(standalone||LS.get('hintOff',0)||!instText()||!['me','partner'].includes(W.step)){h.innerHTML='';return}
-  h.innerHTML=`<div class="inst"><img src="/icon-192.png" alt=""><span><b>Thêm app vào màn hình chính</b> để mở toàn màn hình, không còn thanh trình duyệt. ${promptEv?'':'<a href="#" id="hHow" style="color:var(--gT);font-weight:700">Cách làm</a>'}</span>${promptEv?'<button class="go" id="hGo">Cài</button>':''}<button class="x" id="hX" aria-label="Ẩn gợi ý">${ICON.x}</button></div>`}
+  h.innerHTML=`<div class="inst"><img src="/icon-192.png" alt=""><span>${T('hint')} ${promptEv?'':`<a href="#" id="hHow" style="color:var(--gT);font-weight:700">${T('how')}</a>`}</span>${promptEv?`<button class="go" id="hGo">${T('inst')}</button>`:''}<button class="x" id="hX" aria-label="${T('hideHint')}">${ICON.x}</button></div>`}
 $('#hint').onclick=e=>{const t=e.target.closest('#hX,#hGo,#hHow');if(!t)return;e.preventDefault();
-  if(t.id==='hX'){LS.set('hintOff',1);renderHint();toast('Xem lại cách cài trong tab Cài đặt')}
+  if(t.id==='hX'){LS.set('hintOff',1);renderHint();toast(T('hintHidden'))}
   if(t.id==='hGo')install();
-  if(t.id==='hHow')dlg({title:'Thêm vào màn hình chính',text:instText().replace(/<[^>]+>/g,''),ok:'Đã hiểu',no:'Đóng'})};
+  if(t.id==='hHow')dlg({title:T('a2hs'),text:instText().replace(/<[^>]+>/g,''),ok:T('gotIt'),no:T('close')})};
 
 /* ===== Ghi trận: từng bước ===== */
 const W={step:null,team:[],opp:[],saved:null,dupSkipped:false,fromSug:false};
-const dm=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getDate())+'/'+z(d.getMonth()+1)};
-const hm=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getHours())+':'+z(d.getMinutes())};
+const z2=n=>String(n).padStart(2,'0');
+const dm=t=>{const d=new Date(t);return z2(d.getDate())+'/'+z2(d.getMonth()+1)};
+const hm=t=>{const d=new Date(t);return z2(d.getHours())+':'+z2(d.getMinutes())};
 const team=ids=>ids.map(i=>esc(nm(i))).join(' + '),teamT=ids=>ids.map(nm).join(' + ');
 const STEPS=['me','partner','opp','result'];
 let hdepth=0;
@@ -374,30 +465,30 @@ function stepBack(){if(!canBack())return;W.step=STEPS[STEPS.indexOf(W.step)-1];
   if(W.step==='partner'){W.team=W.team.slice(0,1);W.opp=[]}if(W.step==='opp')W.opp=W.opp.slice(0,1);if(W.step==='me')W.team=[];buzz();renderPlay()}
 function goBack(){if(!canBack())return;if(hdepth>0)history.back();else stepBack()}
 addEventListener('popstate',()=>{if(hdepth>0)hdepth--;if(view==='vPlay')stepBack()});
-function nameGrid(exclude,sel,cls=''){return`<div class="grid">${players().filter(p=>!exclude.includes(p.id)).map(p=>`<button class="nm ${cls} ${sel.includes(p.id)?'s':''}" data-id="${p.id}">${av(p.id)}<span>${esc(p.name)}</span></button>`).join('')}${players().length<MAX?'<button class="nm np" data-add="1">+ Thêm tên mới</button>':''}</div>`}
+function nameGrid(exclude,sel,cls=''){return`<div class="grid">${players().filter(p=>!exclude.includes(p.id)).map(p=>`<button class="nm ${cls} ${sel.includes(p.id)?'s':''}" data-id="${p.id}">${av(p.id)}<span>${esc(p.name)}</span></button>`).join('')}${players().length<MAX?`<button class="nm np" data-add="1">${T('addNew')}</button>`:''}</div>`}
 function renderPlay(){const i=STEPS.indexOf(W.step);let h='';
   const dots=`<div class="dots" aria-hidden="true">${[1,2,3].map(k=>`<b class="${(W.step==='me'?k===1:k<=i)?'on':''}"></b>`).join('')}</div>`;
-  if(W.step==='me')h=`${dots}<div class="q">Bạn là ai?</div><p class="qs">Chọn tên của bạn. Máy sẽ nhớ cho lần sau.</p>${nameGrid([],[])}`;
-  else if(W.step==='partner')h=`${dots}<p class="meline">Bạn là <b>${esc(nm(W.team[0]))}</b> · <button id="wMe">Không phải tôi</button></p><div class="q">Bạn đánh cặp với ai?</div><p class="qs">Chạm vào tên đồng đội.</p>${nameGrid([W.team[0]],[])}`;
-  else if(W.step==='opp')h=`${dots}<div class="so"><span>${avs(W.team)}${team(W.team)}</span></div><div class="q">Đối thủ là ai?</div><p class="qs">Chọn 2 người${W.opp.length?` · đã chọn ${W.opp.length}/2`:''}.</p>${nameGrid(W.team,W.opp,'o')}`;
-  else if(W.step==='result')h=`${dots}<div class="q">Kết quả trận?</div><p class="qs">Chạm một lần là ghi luôn, nhầm thì Hoàn tác.</p>
+  if(W.step==='me')h=`${dots}<div class="q">${T('who')}</div><p class="qs">${T('whoS')}</p>${nameGrid([],[])}`;
+  else if(W.step==='partner')h=`${dots}<p class="meline">${T('youAre',esc(nm(W.team[0])))} · <button id="wMe">${T('notMe')}</button></p><div class="q">${T('partner')}</div><p class="qs">${T('partnerS')}</p>${nameGrid([W.team[0]],[])}`;
+  else if(W.step==='opp')h=`${dots}<div class="so"><span>${avs(W.team)}${team(W.team)}</span></div><div class="q">${T('opp')}</div><p class="qs">${T('oppS',W.opp.length)}</p>${nameGrid(W.team,W.opp,'o')}`;
+  else if(W.step==='result')h=`${dots}<div class="q">${T('res')}</div><p class="qs">${T('resS')}</p>
     <div class="vs">${team(W.team)}<small>vs</small>${team(W.opp)}</div>
-    <div class="rb"><button class="w" data-r="W">THẮNG<small>${team(W.team)} thắng</small></button><button class="l" data-r="L">THUA<small>${team(W.team)} thua</small></button></div>`;
+    <div class="rb"><button class="w" data-r="W">${T('won')}<small>${T('teamWon',team(W.team))}</small></button><button class="l" data-r="L">${T('lost')}<small>${T('teamLost',team(W.team))}</small></button></div>`;
   else if(W.step==='done'){const m=W.saved,won=m.win==='A',r=ranked(),mr=r.find(x=>x.id===me);const[Wt,Lt]=won?[m.A,m.B]:[m.B,m.A];
     h=`<div class="done"><div class="badge">${ICON.check}</div>
-      <div class="q" style="margin:0">${W.dupSkipped?'Không ghi trùng':'Đã ghi trận #'+(ST.M.get(m.id)||{no:'?'}).no}</div>
-      <p class="qs" style="margin-top:6px">${W.dupSkipped?'Trận này đã có người ghi trước.':m.pending?(net?'Đang gửi cho cả nhóm…':'Mất mạng — sẽ tự gửi khi có sóng.'):mode==='local'?'Đã lưu trên máy này.':'Cả nhóm đã thấy kết quả.'}</p></div>
+      <div class="q" style="margin:0">${W.dupSkipped?T('noDup'):T('recorded',(ST.M.get(m.id)||{no:'?'}).no)}</div>
+      <p class="qs" style="margin-top:6px">${W.dupSkipped?T('dupBefore'):m.pending?(net?T('sendingAll'):T('offlineLater')):mode==='local'?T('savedLocal'):T('allSee')}</p></div>
       ${W.dupSkipped?'':`<div class="dl"><div class="p">${avs(Wt)}<span>${team(Wt)}</span><b>+1</b></div><div class="n">${avs(Lt)}<span>${team(Lt)}</span><b>−1</b></div></div>
-      ${mr?`<div class="mine">${esc(mr.name)}: hạng <b>${mr.rank}</b> · <b>${fmt(mr.pts)}</b> điểm · ${mr.w} thắng ${mr.l} thua</div>`:''}`}
-      <div class="btns2"><button class="big" id="wNew">Ghi trận mới</button>${W.dupSkipped?'':'<button class="ghost" id="wUndo">Hoàn tác trận vừa ghi</button>'}</div>`}
+      ${mr?`<div class="mine">${T('mine',esc(mr.name),mr.rank,fmt(mr.pts),mr.w,mr.l)}</div>`:''}`}
+      <div class="btns2"><button class="big" id="wNew">${T('recNew')}</button>${W.dupSkipped?'':`<button class="ghost" id="wUndo">${T('undoThis')}</button>`}</div>`}
   $('#wiz').innerHTML=h;
-  const nav=view==='vPlay'&&canBack();document.body.classList.toggle('nav',nav);$('#wStep').textContent=nav?`Bước ${i}/3`:'';renderHint()}
+  const nav=view==='vPlay'&&canBack();document.body.classList.toggle('nav',nav);$('#wStep').textContent=nav?T('step',i,3):'';renderHint()}
 $('#wBack').onclick=goBack;
 $('#wiz').onclick=async e=>{const b=e.target.closest('button');if(!b)return;buzz();
   if(b.id==='wMe'){W.team=[];W.step='me';renderPlay();return}
   if(b.id==='wNew'){startPlay();return}
-  if(b.id==='wUndo'){const m=W.saved;if(m){addEvent({type:'del',mid:m.id});toast('Đã hoàn tác trận #'+((ST.M.get(m.id)||{}).no||''));startPlay()}return}
-  if(b.dataset.add){const n=await askName('Thêm tên mới','');if(!n)return;const id='u'+uid();addEvent({type:'player',id,name:n});pick(id);return}
+  if(b.id==='wUndo'){const m=W.saved;if(m){addEvent({type:'del',mid:m.id});toast(T('undone',(ST.M.get(m.id)||{}).no||''));startPlay()}return}
+  if(b.dataset.add){const n=await askName(T('addNewT'),'');if(!n)return;const id='u'+uid();addEvent({type:'player',id,name:n});pick(id);return}
   if(b.dataset.id)pick(b.dataset.id);
   if(b.dataset.r)save(b.dataset.r==='W'?'A':'B')};
 function pick(id){
@@ -408,8 +499,8 @@ function pick(id){
   renderPlay()}
 async function save(win){const A=[...W.team],B=[...W.opp],t=Date.now();if(A.length!==2||B.length!==2)return;
   const d=findDup(A,B,t);let force=false;
-  if(d){const ok=await dlg({title:'Có thể bị trùng',text:`${teamT(d.A)} vs ${teamT(d.B)} đã được ${nm(d.by)} ghi lúc ${hm(d.t)} (trận #${d.no}).\nĐây có phải cùng một trận không?`,ok:'Trận khác, vẫn ghi',no:'Đúng trận đó'});
-    if(!ok){toast('Đã bỏ qua, không ghi trùng');startPlay();go('vHist');return}force=true}
+  if(d){const ok=await dlg({title:T('dupT'),text:T('dupX',teamT(d.A),teamT(d.B),nm(d.by),hm(d.t),d.no),ok:T('dupYes'),no:T('dupNo')});
+    if(!ok){toast(T('dupSkip'));startPlay();go('vHist');return}force=true}
   const e=addEvent({type:'match',id:'m'+uid(),A,B,win,t,force});buzz([20,40,20]);
   W.saved=ST.M.get(e.id);W.step='done';W.fromSug=false;renderPlay()}
 // Vuốt từ mép trái để quay lại (khi mở như app; trong Safari đã có cử chỉ riêng của trình duyệt)
@@ -420,17 +511,17 @@ $('main').addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches
 /* ===== Xếp hạng & gợi ý ===== */
 let sugI=0;
 function renderRank(){const box=$('#rankCard');
-  if(!live().length){box.innerHTML=`<div class="empty"><div class="ic">${ICON.cup}</div><h2 class="h2">Chưa có trận nào</h2><p>Bảng xếp hạng sẽ hiện sau trận đầu tiên.</p><button class="big" id="goFirst">Ghi trận đầu tiên</button></div>`;
+  if(!live().length){box.innerHTML=`<div class="empty"><div class="ic">${ICON.cup}</div><h2 class="h2">${T('noMatches')}</h2><p>${T('noMatchesP')}</p><button class="big" id="goFirst">${T('firstMatch')}</button></div>`;
     $('#goFirst').onclick=()=>{startPlay();go('vPlay')}}
   else{const r=ranked();
-    box.innerHTML=`<div class="rh"><h2 class="h2">Bảng xếp hạng</h2><button class="sbtn" id="copy">Sao chép</button></div><p class="hint">Xếp theo điểm, rồi số trận thắng.</p>
-    <table class="rt"><thead><tr><th>Hạng</th><th>Tên</th><th>Điểm</th><th class="wh">Thắng–<br>Thua</th><th>Trận</th></tr></thead><tbody>${r.map(x=>`<tr class="${x.g?'r'+x.rank:''} ${x.id===me?'me':''}"><td><span class="rk num">${x.rank}</span></td>
-      <td><span class="pn">${av(x.id)}<span>${esc(x.name)}${x.id===me?'<small>Bạn</small>':''}</span></span></td>
+    box.innerHTML=`<div class="rh"><h2 class="h2">${T('rankT')}</h2><button class="sbtn" id="copy">${T('copy')}</button></div><p class="hint">${T('rankHint')}</p>
+    <table class="rt"><thead><tr><th>${T('thRank')}</th><th>${T('thName')}</th><th>${T('thPts')}</th><th class="wh">${T('thWL')}</th><th>${T('thG')}</th></tr></thead><tbody>${r.map(x=>`<tr class="${x.g?'r'+x.rank:''} ${x.id===me?'me':''}"><td><span class="rk num">${x.rank}</span></td>
+      <td><span class="pn">${av(x.id)}<span>${esc(x.name)}${x.id===me?`<small>${T('you')}</small>`:''}</span></span></td>
       <td><span class="pt num ${x.pts>0?'p':x.pts<0?'n':'z'}">${fmt(x.pts)}</span></td><td class="wl num"><span class="w ${x.w?'':'z'}">${x.w}</span>–<span class="l ${x.l?'':'z'}">${x.l}</span></td><td class="num ${x.g?'':'z'}">${x.g}</td></tr>`).join('')}</tbody></table>`;
     $('#copy').onclick=copyBoard}
   const L=sugs();if(!L.length)return;const s=L[sugI%L.length],{s:st}=stats();
-  $('#sugT').textContent=live().length?'Gợi ý trận tiếp':'Gợi ý trận đầu tiên';
-  const t=ids=>`<div>${ids.map(i=>`<p>${av(i)}${esc(nm(i))}<small>${st[i].g} trận</small></p>`).join('')}</div>`;
+  $('#sugT').textContent=live().length?T('sugNext'):T('sugFirst');
+  const t=ids=>`<div>${ids.map(i=>`<p>${av(i)}${esc(nm(i))}<small>${T('played',st[i].g)}</small></p>`).join('')}</div>`;
   $('#sugMu').innerHTML=t(s.A)+'<span>VS</span>'+t(s.B);
   $('#sugUse').onclick=()=>{W.team=[...s.A];W.opp=[...s.B];W.step='result';W.saved=null;W.fromSug=true;go('vPlay');renderPlay()};
   $('#sugAlt').onclick=()=>{sugI++;buzz();renderRank()}}
@@ -439,94 +530,96 @@ function sugs(){const{s,pc,pk}=stats(),ids=players().map(p=>p.id),n=ids.length,o
     [[[q[0],q[1]],[q[2],q[3]]],[[q[0],q[2]],[q[1],q[3]]],[[q[0],q[3]],[q[1],q[2]]]].forEach(([A,B])=>{const rep=(pc[pk(...A)]||0)+(pc[pk(...B)]||0),bal=Math.abs(s[A[0]].pts+s[A[1]].pts-s[B[0]].pts-s[B[1]].pts);
       k++;out.push({A,B,sc:g*10+rep*4+bal+((k*9301+seed*49297)%233280)/233280*.9})})}
   return out.sort((x,y)=>x.sc-y.sc).slice(0,15)}
-function boardText(){const r=ranked(),d=new Date(),z=n=>String(n).padStart(2,'0');
-  let t=`🏓 BẢNG ĐIỂM PICKLEBALL – LONG HẬU\n📅 ${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()} · ${live().length} trận\n━━━━━━━━━━━━━━━\n`;
-  r.forEach(x=>t+=`${['🥇','🥈','🥉'][x.rank-1]&&x.g?['🥇','🥈','🥉'][x.rank-1]:'▫️'} ${x.rank}. ${x.name}: ${fmt(x.pts).replace('−','-')} điểm (${x.w} thắng/${x.l} thua · ${x.g} trận)\n`);
+function boardText(){const r=ranked(),d=new Date();
+  let t=T('board',`${z2(d.getDate())}/${z2(d.getMonth()+1)}/${d.getFullYear()}`,live().length);
+  r.forEach(x=>t+=T('boardRow',['🥇','🥈','🥉'][x.rank-1]&&x.g?['🥇','🥈','🥉'][x.rank-1]:'▫️',x.rank,x.name,fmt(x.pts).replace('−','-'),x.w,x.l,x.g));
   return t+'━━━━━━━━━━━━━━━\nLHC – partner in success'}
 async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){}
   try{const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
-async function copyBoard(){const s=boardText();if(await copyText(s)){toast('Đã sao chép — dán vào nhóm Zalo nhé');return}
-  dlg({title:'Sao chép bảng điểm',text:'Giữ ngón tay trên ô để chọn và sao chép.',html:`<textarea readonly>${esc(s)}</textarea>`,ok:'Xong',no:'Đóng'})}
+async function copyBoard(){const s=boardText();if(await copyText(s)){toast(T('copied'));return}
+  dlg({title:T('copyT'),text:T('copyP'),html:`<textarea readonly>${esc(s)}</textarea>`,ok:T('done'),no:T('close')})}
 
 /* ===== Lịch sử ===== */
 let fMine=true,showDel=false;
 function histItem(m){const[Wt,Lt]=m.win==='A'?[m.A,m.B]:[m.B,m.A];
-  const who=m.by&&ST.P.get(m.by)?' · '+esc(nm(m.by))+' ghi':'';
+  const who=m.by&&ST.P.get(m.by)?T('by',esc(nm(m.by))):'';
   return`<li class="${m.del?'x':''}"><div class="mc"><div class="tr w">${avs(Wt)}<span class="tn">${team(Wt)}</span><b>+1</b></div><div class="tr l">${avs(Lt)}<span class="tn">${team(Lt)}</span><b>−1</b></div>
-    <div class="meta"><span>#${m.no} · ${hm(m.t)} ${dm(m.t)}${who}${m.pending?'<span class="pend">chờ gửi</span>':''}${m.del?` · đã xóa bởi ${esc(nm(m.del.by))}`:''}</span>
-    ${m.del?`<button class="rs" data-un="${m.id}">Khôi phục</button>`:`<button class="ib" data-del="${m.id}" aria-label="Xóa trận ${m.no}">${ICON.trash}</button>`}</div></div></li>`}
+    <div class="meta"><span>#${m.no} · ${hm(m.t)} ${dm(m.t)}${who}${m.pending?`<span class="pend">${T('pend')}</span>`:''}${m.del?T('delBy',esc(nm(m.del.by))):''}</span>
+    ${m.del?`<button class="rs" data-un="${m.id}">${T('restore')}</button>`:`<button class="ib" data-del="${m.id}" aria-label="${T('delA',m.no)}">${ICON.trash}</button>`}</div></div></li>`}
 function renderHist(){const all=[...ST.M.values()].reverse(),mine=m=>[...m.A,...m.B].includes(me),L=fMine?all.filter(mine):all;
   const lv=L.filter(m=>!m.del),dl=L.filter(m=>m.del);
-  $('#hHint').textContent=`${lv.length} trận${fMine?' của bạn':' của cả nhóm'}${pend.length?` · ${pend.length} đang chờ gửi`:''}. Ghi nhầm thì bấm thùng rác rồi ghi lại.`;
-  $('#hist').innerHTML=lv.length?lv.map(histItem).join(''):`<li class="empty" style="display:block"><p style="margin:8px 0 0">${fMine?'Bạn chưa có trận nào.':'Chưa có trận nào.'}</p></li>`;
-  $('#delBox').innerHTML=dl.length?`<button class="dtog" id="dtog">${dl.length} trận đã xóa · ${showDel?'Ẩn':'Xem'}</button>${showDel?`<p class="dh">Đã xóa</p><ul class="hl">${dl.map(histItem).join('')}</ul>`:''}`:''}
+  $('#hHint').textContent=T('histHint',lv.length,fMine,pend.length);
+  $('#hist').innerHTML=lv.length?lv.map(histItem).join(''):`<li class="empty" style="display:block"><p style="margin:8px 0 0">${fMine?T('noMine'):T('noAll')}</p></li>`;
+  $('#delBox').innerHTML=dl.length?`<button class="dtog" id="dtog">${T('delToggle',dl.length,showDel)}</button>${showDel?`<p class="dh">${T('deleted')}</p><ul class="hl">${dl.map(histItem).join('')}</ul>`:''}`:''}
 $('#vHist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='dtog'){showDel=!showDel;renderHist();return}
-  if(b.dataset.del){const m=ST.M.get(b.dataset.del);if(!m)return;if(m.del){toast('Trận này vừa bị '+nm(m.del.by)+' xóa');return}
+  if(b.dataset.del){const m=ST.M.get(b.dataset.del);if(!m)return;if(m.del){toast(T('justDel',nm(m.del.by)));return}
     const[Wt,Lt]=m.win==='A'?[m.A,m.B]:[m.B,m.A];
-    if(await dlg({title:`Xóa trận #${m.no}?`,text:`${teamT(Wt)} thắng ${teamT(Lt)}\nTrận sẽ được chuyển vào mục "đã xóa", có thể khôi phục.`,ok:'Xóa trận',danger:1})){addEvent({type:'del',mid:m.id});toast('Đã xóa trận #'+m.no,'Khôi phục',()=>addEvent({type:'undel',mid:m.id}))}}
-  if(b.dataset.un){addEvent({type:'undel',mid:b.dataset.un});toast('Đã khôi phục')}
+    if(await dlg({title:T('delT',m.no),text:T('delP',teamT(Wt),teamT(Lt)),ok:T('delOk'),danger:1})){addEvent({type:'del',mid:m.id});toast(T('delDone',m.no),T('restore'),()=>addEvent({type:'undel',mid:m.id}))}}
+  if(b.dataset.un){addEvent({type:'undel',mid:b.dataset.un});toast(T('restored'))}
   if(b.id==='fMine'||b.id==='fAll'){fMine=b.id==='fMine';$('#fMine').classList.toggle('on',fMine);$('#fAll').classList.toggle('on',!fMine);renderHist()}};
 
 /* ===== Cài đặt ===== */
 let theme=LS.get('theme','auto');
 function applyTheme(){const r=document.documentElement;if(theme==='auto'){if(r.dataset.pbTheme){delete r.dataset.theme;delete r.dataset.pbTheme}}else{r.dataset.theme=theme;r.dataset.pbTheme=1}
-  document.querySelectorAll('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.t===theme))}
-$('#theme').onclick=e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.t;LS.set('theme',theme);applyTheme();buzz()};
+  document.querySelectorAll('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.th===theme))}
+$('#theme').onclick=e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.th;LS.set('theme',theme);applyTheme();buzz()};
+$('#lang').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.lg===lang)return;lang=b.dataset.lg;LS.set('lang',lang);buzz();applyLang();commit()};
 function renderSet(){const{s}=stats(),P=players();
-  $('#meBox').innerHTML=me&&ST.P.get(me)?`${av(me)}<div><span class="lb">Bạn là</span>${esc(nm(me))}</div>`:'<div><span class="lb">Bạn là</span>Chưa chọn</div>';
-  $('#pCount').textContent='· '+P.length+' người';
-  $('#plist').innerHTML=P.map(p=>`<li><button class="prow" data-ren="${p.id}" aria-label="Sửa tên ${esc(p.name)}">${av(p.id)}<span class="t">${esc(p.name)}</span><span class="g num">${s[p.id].g} trận</span>${ICON.pen}</button>
-    <button class="ib" data-off="${p.id}" ${P.length<=MIN?'disabled style="opacity:.3"':''} aria-label="Bớt ${esc(p.name)}">${ICON.x}</button></li>`).join('');
-  $('#pAdd').disabled=P.length>=MAX;$('#pAdd').textContent=P.length>=MAX?'Đủ 12 người':'+ Thêm người';
-  $('#unreset').hidden=!lastReset;if(lastReset)$('#unreset').textContent='Hoàn tác reset lúc '+hm(lastReset.t);
+  $('#meBox').innerHTML=me&&ST.P.get(me)?`${av(me)}<div><span class="lb">${T('meLabel')}</span>${esc(nm(me))}</div>`:`<div><span class="lb">${T('meLabel')}</span>${T('notChosen')}</div>`;
+  $('#pCount').textContent=T('nPlayers',P.length);
+  $('#plist').innerHTML=P.map(p=>`<li><button class="prow" data-ren="${p.id}" aria-label="${esc(T('editA',p.name))}">${av(p.id)}<span class="t">${esc(p.name)}</span><span class="g num">${T('played',s[p.id].g)}</span>${ICON.pen}</button>
+    <button class="ib" data-off="${p.id}" ${P.length<=MIN?'disabled style="opacity:.3"':''} aria-label="${esc(T('removeA',p.name))}">${ICON.x}</button></li>`).join('');
+  $('#pAdd').disabled=P.length>=MAX;$('#pAdd').textContent=P.length>=MAX?T('maxP'):T('addP');
+  $('#unreset').hidden=!lastReset;if(lastReset)$('#unreset').textContent=T('unresetBtn',hm(lastReset.t));
   const it=instText();$('#instCard').hidden=standalone||!it;
-  if(!standalone&&it)$('#instCard').innerHTML=`<h2 class="h2">Cài app vào điện thoại</h2><p class="hint">Mở toàn màn hình, có biểu tượng LHC, không còn thanh trình duyệt.</p>${promptEv?'<button class="big" id="sGo">Cài app</button>':`<p class="steps">${it}</p>`}`;
-  $('#dataInfo').textContent=mode==='remote'?'Dữ liệu dùng chung: ai mở link cũng thấy cùng một bảng điểm. Mỗi trận là một dòng riêng nên không ai ghi đè lên ai.':'Chưa nối được máy chủ chung, dữ liệu đang lưu trên máy này. Khi nối được, các trận sẽ tự gửi lên.'}
+  if(!standalone&&it)$('#instCard').innerHTML=`<h2 class="h2">${T('instCardT')}</h2><p class="hint">${T('instCardP')}</p>${promptEv?`<button class="big" id="sGo">${T('instApp')}</button>`:`<p class="steps">${it}</p>`}`;
+  $('#dataInfo').textContent=mode==='remote'?T('dataRemote'):T('dataLocal')}
 $('#instCard').onclick=e=>{if(e.target.closest('#sGo'))install()};
 $('#plist').onclick=async e=>{
-  const r=e.target.closest('[data-ren]');if(r){const p=ST.P.get(r.dataset.ren);const v=await dlg({title:'Sửa tên',text:'Tên mới hiện cho cả nhóm, kể cả trong lịch sử cũ.',input:p.name,ok:'Lưu tên'});
-    if(v==null)return;const n=String(v).trim().slice(0,24);if(!n){toast('Tên không được để trống');return}if(n===p.name)return;
-    if(players().some(x=>x.id!==p.id&&x.name.toLowerCase()===n.toLowerCase())){toast('Đã có người tên "'+n+'"');return}
-    addEvent({type:'player',id:p.id,name:n});toast('Đã đổi tên thành '+n);return}
+  const r=e.target.closest('[data-ren]');if(r){const p=ST.P.get(r.dataset.ren);const v=await dlg({title:T('editT'),text:T('editP'),input:p.name,ok:T('saveName')});
+    if(v==null)return;const n=String(v).trim().slice(0,24);if(!n){toast(T('emptyName'));return}if(n===p.name)return;
+    if(players().some(x=>x.id!==p.id&&x.name.toLowerCase()===n.toLowerCase())){toast(T('taken',n));return}
+    addEvent({type:'player',id:p.id,name:n});toast(T('renamed',n));return}
   const b=e.target.closest('[data-off]');if(!b||players().length<=MIN)return;const id=b.dataset.off,g=stats().s[id].g;
-  if(await dlg({title:`Bớt ${nm(id)}?`,text:g?`Người này đã chơi ${g} trận. Các trận vẫn giữ trong lịch sử nhưng người này rời bảng xếp hạng.`:'Có thể thêm lại sau.',ok:'Bớt người',danger:1})){addEvent({type:'player-off',id});toast('Đã bớt '+nm(id))}};
-$('#pAdd').onclick=async()=>{const n=await askName('Thêm người chơi',defName(players().length+1));if(n){addEvent({type:'player',id:'u'+uid(),name:n});toast('Đã thêm '+n)}};
-$('#pNames').onclick=async()=>{if(await dlg({title:'Đặt lại tên mặc định?',text:'Mọi tên trở về "Người chơi 1", "Người chơi 2"… cho cả nhóm. Điểm giữ nguyên.',ok:'Đặt lại'}))addEvent({type:'names-default'})};
+  if(await dlg({title:T('rmT',nm(id)),text:T('rmP',nm(id),g),ok:T('rmOk'),danger:1})){addEvent({type:'player-off',id});toast(T('removed',nm(id)))}};
+$('#pAdd').onclick=async()=>{const n=await askName(T('addT'),defName(players().length+1));if(n){addEvent({type:'player',id:'u'+uid(),name:n});toast(T('added',n))}};
+$('#pNames').onclick=async()=>{if(await dlg({title:T('defT'),text:T('defP'),ok:T('defOk')}))addEvent({type:'names-default'})};
 $('#meChange').onclick=()=>{W.team=[];W.step='me';go('vPlay');renderPlay()};
-$('#reload').onclick=async()=>{await pull(true);toast(mode==='remote'?'Đã tải dữ liệu mới nhất':'Chưa nối được máy chủ chung')};
-$('#reset').onclick=async()=>{if(!live().length){toast('Chưa có điểm nào để reset');return}
-  const v=await dlg({title:'Reset điểm cả nhóm?',text:`Xóa toàn bộ ${live().length} trận, mọi người về 0 điểm.\nCó thể hoàn tác trong tab Cài đặt nếu bấm nhầm.\nGõ RESET để xác nhận.`,input:'',ok:'Reset điểm',danger:1});
-  if(v!=null&&String(v).trim().toUpperCase()==='RESET'){const r=addEvent({type:'reset'});toast('Đã reset điểm','Hoàn tác',()=>addEvent({type:'unreset',rid:r.eid}))}else if(v!=null)toast('Chưa gõ đúng chữ RESET')};
-$('#unreset').onclick=async()=>{if(!lastReset)return;if(await dlg({title:'Hoàn tác reset?',text:`Lấy lại toàn bộ điểm trước lần reset lúc ${hm(lastReset.t)} (do ${nm(lastReset.by)} bấm).`,ok:'Lấy lại điểm'})){addEvent({type:'unreset',rid:lastReset.eid});toast('Đã lấy lại điểm trước reset')}};
+$('#reload').onclick=async()=>{await pull(true);toast(mode==='remote'?T('upToDate'):T('noServer'))};
+$('#reset').onclick=async()=>{if(!live().length){toast(T('noReset'));return}
+  const v=await dlg({title:T('resetT'),text:T('resetP',live().length),input:'',ok:T('resetOk'),danger:1});
+  if(v!=null&&String(v).trim().toUpperCase()==='RESET'){const r=addEvent({type:'reset'});toast(T('resetDone'),T('undo'),()=>addEvent({type:'unreset',rid:r.eid}))}else if(v!=null)toast(T('typeReset'))};
+$('#unreset').onclick=async()=>{if(!lastReset)return;if(await dlg({title:T('unresetT'),text:T('unresetP',hm(lastReset.t),nm(lastReset.by)),ok:T('unresetOk')})){addEvent({type:'unreset',rid:lastReset.eid});toast(T('unresetDone'))}};
 
 /* ===== Hộp thoại, thông báo, tab ===== */
 let dCb=null;
 function dlg(o){return new Promise(res=>{$('#dT').textContent=o.title;$('#dP').textContent=o.text||'';$('#dP').style.display=o.text?'':'none';
   $('#dX').innerHTML=o.input!=null?`<input id="dIn" maxlength="24" value="${esc(o.input)}" enterkeyhint="done">`:(o.html||'');
-  $('#dOk').textContent=o.ok||'Đồng ý';$('#dOk').classList.toggle('danger',!!o.danger);$('#dNo').textContent=o.no||'Hủy';
+  $('#dOk').textContent=o.ok||T('ok');$('#dOk').classList.toggle('danger',!!o.danger);$('#dNo').textContent=o.no||T('cancel');
   dCb=res;$('#ov').classList.add('on');const i=$('#dIn');setTimeout(()=>{if(i){i.focus();i.select()}else $('#dOk').focus()},60);
   if(i)i.onkeydown=e=>{if(e.key==='Enter')$('#dOk').click()}})}
 const close=v=>{$('#ov').classList.remove('on');const c=dCb;dCb=null;c&&c(v)};
 $('#dOk').onclick=()=>{const i=$('#dIn');close(i?i.value:true)};
 $('#dNo').onclick=()=>close(null);$('#ov').onclick=e=>{if(e.target.id==='ov')close(null)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dCb)close(null)});
-async function askName(title,v){const n=await dlg({title,text:'Nhập tên người chơi.',input:v,ok:'Lưu'});const s=n==null?'':String(n).trim().slice(0,24);
-  if(n!=null&&!s)toast('Tên không được để trống');if(s&&players().some(p=>p.name.toLowerCase()===s.toLowerCase())){toast('Đã có người tên này');return null}return s||null}
+async function askName(title,v){const n=await dlg({title,text:T('addPrompt'),input:v,ok:T('save')});const s=n==null?'':String(n).trim().slice(0,24);
+  if(n!=null&&!s)toast(T('emptyName'));if(s&&players().some(p=>p.name.toLowerCase()===s.toLowerCase())){toast(T('takenG'));return null}return s||null}
 let tT;function toast(msg,act,fn){$('#tMsg').textContent=msg;const b=$('#tAct');b.textContent=act||'';b.onclick=()=>{$('#toast').classList.remove('on');fn&&fn()};
   $('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),act?5000:2400)}
 let view='vPlay';
-function go(v){view=v;if(v==='vSet')renderSet();if(v==='vRank')renderRank();if(v==='vHist')renderHist();document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+function go(v){view=v;if(v==='vSet')renderSet();if(v==='vRank')renderRank();if(v==='vHist')renderHist();
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.body.classList.toggle('nav',v==='vPlay'&&canBack());scrollTo({top:0})}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;buzz();if(b.dataset.v==='vPlay'&&view==='vPlay'&&W.step==='done')startPlay();go(b.dataset.v)};
 function renderSync(){const el=$('#sync');let c='',t;
-  if(mode==='local')t='Lưu trên máy';else if(mode==='?')t='Đang kết nối…';else if(pend.length)c='wait',t=net?'Đang gửi…':'Chờ mạng · '+pend.length;else if(!net)c='wait',t='Mất mạng';else c='ok',t='Đã đồng bộ';
+  if(mode==='local')t=T('sLocal');else if(mode==='?')t=T('sConn');else if(pend.length)c='wait',t=net?T('sSending'):T('sWait',pend.length);else if(!net)c='wait',t=T('sOff');else c='ok',t=T('sOk');
   el.className='sync '+c;el.querySelector('span').textContent=t}
 function render(){if(!W.step)startPlay();
   if(W.step!=='done'&&W.step!=='me'){const bad=[...W.team,...W.opp].some(id=>!ST.P.get(id)||!ST.P.get(id).on);if(bad)startPlay()}
   if(W.saved)W.saved=ST.M.get(W.saved.id)||W.saved;
   renderPlay();renderRank();renderHist();renderSet();renderSync()}
-applyTheme();commit();pull();
+applyLang();applyTheme();commit();pull();
 }
 </script>
 </body>
